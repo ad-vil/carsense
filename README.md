@@ -34,6 +34,10 @@ py -m venv .venv
 # recalls for every car (takes about 15 to 20 minutes)
 .venv\Scripts\python -m pipeline.pull_recalls
 
+# clean the downloaded files (a few seconds)
+.venv\Scripts\python -m pipeline.clean_complaints
+.venv\Scripts\python -m pipeline.clean_recalls
+
 # tests
 .venv\Scripts\python -m pytest
 ```
@@ -47,4 +51,4 @@ py -m venv .venv
 | Step | Complaints | Recalls | Date |
 | --- | --- | --- | --- |
 | Raw pull, 18 cars, 2010 to 2020 | 150,848 | 1,308 | 2026-12-29 |
-| After cleaning | not done yet | not done yet | |
+| After cleaning | 150,431 | not done yet | 2026-12-29 |
