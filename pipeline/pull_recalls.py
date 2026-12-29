@@ -1,19 +1,58 @@
 """Download NHTSA recalls into data/raw/recalls.csv.
 
-ADIL'S PIECE. Use pull_complaints.py as the pattern: same loop, different
-address and different fields.
-
 These are "recalls to check": recalls issued for a model and year. They do not
 say whether one specific car was already fixed. That needs NHTSA's VIN lookup.
 """
 
-# TODO 1: import what you need (look at the top of pull_complaints.py)
+import time
+from pathlib import Path
 
-# TODO 2: write recall_to_row(record, make, model, year)
-#         Print one record first to see which fields NHTSA sends.
-#         Keep the campaign number, date, component, summary, consequence, remedy.
+import pandas as pd
 
-# TODO 3: write pull_recalls(cars, years)
-#         The address is "/recalls/recallsByVehicle"
+from pipeline.cars import CARS, YEARS
+from pipeline.nhtsa import fetch_results
 
-# TODO 4: write main() to save data/raw/recalls.csv and print the row count
+OUT_FILE = Path("data/raw/recalls.csv")
+
+
+def recall_to_row(record, make, model, year):
+    """Keep the fields we need from one recall, under clearer names."""
+    return {
+        "campaign_id": record.get("NHTSACampaignNumber"),
+        "make": make,
+        "model": model,
+        "year": year,
+        "report_date": record.get("ReportReceivedDate"),
+        "component": record.get("Component"),
+        "summary": record.get("Summary"),
+        "consequence": record.get("Consequence"),
+        "remedy": record.get("Remedy"),
+        "park_it": record.get("parkIt"),
+    }
+
+
+def pull_recalls(cars, years):
+    """Fetch recalls for every car and year, keeping each recall once per car and year."""
+    all_rows = []
+    for (make, model), names in cars.items():
+        for year in years:
+            rows = {}
+            for name in names:
+                records = fetch_results("/recalls/recallsByVehicle", make, name, year)
+                for record in records:
+                    rows[record["NHTSACampaignNumber"]] = recall_to_row(record, make, model, year)
+                time.sleep(0.3)  # be polite to a free public API
+            print(f"{year} {make} {model}: {len(rows)} recalls")
+            all_rows.extend(rows.values())
+    return all_rows
+
+
+def main():
+    rows = pull_recalls(CARS, YEARS)
+    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(OUT_FILE, index=False)
+    print(f"Saved {len(rows)} rows to {OUT_FILE}")
+
+
+if __name__ == "__main__":
+    main()
