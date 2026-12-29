@@ -34,6 +34,9 @@ py -m venv .venv
 # recalls for every car (takes about 15 to 20 minutes)
 .venv\Scripts\python -m pipeline.pull_recalls
 
+# mileage for each complaint (downloads about 360 MB, run after pull_complaints)
+.venv\Scripts\python -m pipeline.pull_mileage
+
 # clean the downloaded files (a few seconds)
 .venv\Scripts\python -m pipeline.clean_complaints
 .venv\Scripts\python -m pipeline.clean_recalls
@@ -52,3 +55,5 @@ py -m venv .venv
 | --- | --- | --- | --- |
 | Raw pull, 18 cars, 2010 to 2020 | 150,848 | 1,308 | 2026-12-29 |
 | After cleaning | 150,431 | 1,303 | 2026-12-29 |
+
+After cleaning, 87,106 complaints (58%) have a mileage. Most complaints filed since 2022 do not.
