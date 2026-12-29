@@ -31,6 +31,9 @@ py -m venv .venv
 # every car in pipeline/cars.py, 2010 to 2020 (takes about 5 minutes)
 .venv\Scripts\python -m pipeline.pull_complaints
 
+# recalls for every car (takes about 15 to 20 minutes)
+.venv\Scripts\python -m pipeline.pull_recalls
+
 # tests
 .venv\Scripts\python -m pytest
 ```
@@ -41,7 +44,7 @@ py -m venv .venv
 
 ## Row counts
 
-| Step | Complaints | Date |
-| --- | --- | --- |
-| Raw pull, 18 cars, 2010 to 2020 | 150,848 | 2026-12-29 |
-| After cleaning | not done yet | |
+| Step | Complaints | Recalls | Date |
+| --- | --- | --- | --- |
+| Raw pull, 18 cars, 2010 to 2020 | 150,848 | 1,308 | 2026-12-29 |
+| After cleaning | not done yet | not done yet | |
