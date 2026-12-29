@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.local
+
+# downloaded data (rebuild it with the pipeline scripts)
+data/raw/*
+data/clean/*
+!data/**/.gitkeep
+
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# node
+node_modules/
+.next/
