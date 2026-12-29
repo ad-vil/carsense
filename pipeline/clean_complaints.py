@@ -1,6 +1,7 @@
 """Clean data/raw/complaints.csv into data/clean/complaints.csv.
 
-Run it:  python -m pipeline.clean_complaints
+Run it after pull_complaints and pull_mileage:
+    python -m pipeline.clean_complaints
 
 Each step is one small function that takes the table and returns a new one.
 The script prints how many rows are left after each step.
@@ -12,7 +13,10 @@ from pathlib import Path
 import pandas as pd
 
 RAW_FILE = Path("data/raw/complaints.csv")
+MILEAGE_FILE = Path("data/raw/mileage.csv")
 CLEAN_FILE = Path("data/clean/complaints.csv")
+
+MAX_MILES = 300_000
 
 # Different cars that NHTSA returns alongside ours. See cars.py for why these
 # are left out.
@@ -78,16 +82,45 @@ def drop_duplicates(df):
     return df[~keys.duplicated()]
 
 
-STEPS = [clean_dates, clean_text, drop_empty, drop_different_cars, drop_duplicates]
+def clean_miles(df):
+    """Blank out mileages that can't be right. The complaint itself stays.
+
+    NHTSA writes 0 when the owner gave no mileage. Some owners typed extra
+    digits (9,800,000), and some typed 105 when they meant 105,000. We can't be
+    sure what they meant, so we blank those instead of guessing.
+    """
+    df = df.copy()
+    not_given = df["miles"] <= 0
+    too_high = df["miles"] > MAX_MILES
+    # Under 1,000 miles is fine on a new car, but not years later.
+    is_older = df["incident_date"].dt.year > df["year"] + 1
+    too_low = (df["miles"] < 1_000) & is_older
+    df.loc[not_given | too_high | too_low, "miles"] = float("nan")
+    return df
+
+
+STEPS = [
+    clean_dates,
+    clean_text,
+    drop_empty,
+    drop_different_cars,
+    drop_duplicates,
+    clean_miles,
+]
 
 
 def main():
+    if not MILEAGE_FILE.exists():
+        raise SystemExit("Run this first: python -m pipeline.pull_mileage")
     df = pd.read_csv(RAW_FILE, low_memory=False)
+    # Like a SQL LEFT JOIN: keep every complaint, add its mileage if there is one.
+    df = df.merge(pd.read_csv(MILEAGE_FILE), on="complaint_id", how="left")
     print(f"{'raw':<20} {len(df):>8,} rows")
     for step in STEPS:
         df = step(df)
         print(f"{step.__name__:<20} {len(df):>8,} rows")
     print(f"Incident dates blanked: {df['incident_date'].isna().sum()}")
+    print(f"Complaints with a mileage: {df['miles'].notna().sum():,}")
 
     CLEAN_FILE.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(CLEAN_FILE, index=False)

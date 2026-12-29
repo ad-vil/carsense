@@ -40,3 +40,18 @@ def test_different_car_is_dropped():
 def test_same_text_filed_on_another_day_is_not_a_duplicate():
     df = pd.concat([make_df(), make_df(), make_df(filed_date="09/09/2016")])
     assert len(cc.drop_duplicates(cc.clean_dates(df.reset_index(drop=True)))) == 2
+
+
+def test_impossible_mileage_is_blanked():
+    # miles, incident date, should it be kept?
+    cases = [
+        (0, "08/31/2016", False),
+        (9_800_000, "08/31/2016", False),
+        (105, "08/31/2020", False),  # a four-year-old car, probably 105,000
+        (105, "08/31/2016", True),  # a new car
+        (105_000, "08/31/2020", True),
+    ]
+    for miles, date, keep in cases:
+        df = make_df(miles=miles, incident_date=date, filed_date="12/01/2020")
+        df = cc.clean_miles(cc.clean_dates(df))
+        assert df["miles"].notna()[0] == keep
