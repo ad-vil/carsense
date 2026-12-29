@@ -19,6 +19,7 @@ def clean_dates(df):
     TODO: recall dates are DAY first (31/08/2016). Copy the pd.to_datetime line
     from clean_complaints.py, then change the column and the format.
     """
+    df["report_date"] = pd.to_datetime(df["report_date"], format="%d/%m/%Y", errors="coerce")
     return df
 
 
