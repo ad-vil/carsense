@@ -51,4 +51,4 @@ py -m venv .venv
 | Step | Complaints | Recalls | Date |
 | --- | --- | --- | --- |
 | Raw pull, 18 cars, 2010 to 2020 | 150,848 | 1,308 | 2026-12-29 |
-| After cleaning | 150,431 | not done yet | 2026-12-29 |
+| After cleaning | 150,431 | 1,303 | 2026-12-29 |
