@@ -28,7 +28,7 @@ py -m venv .venv
 # one car, to try it out
 .venv\Scripts\python -m pipeline.pull_complaints --make HONDA --model CIVIC --year 2016
 
-# every car in pipeline/cars.py, 2010 to 2020
+# every car in pipeline/cars.py, 2010 to 2020 (takes about 4 minutes)
 .venv\Scripts\python -m pipeline.pull_complaints
 
 # tests
@@ -38,3 +38,10 @@ py -m venv .venv
 ## Data source
 
 [NHTSA datasets and APIs](https://www.nhtsa.gov/nhtsa-datasets-and-apis), public U.S. government data. Recalls are looked up by make, model and year, so they are "recalls to check", not proof that a specific car is unrepaired.
+
+## Row counts
+
+| Step | Complaints | Date |
+| --- | --- | --- |
+| Raw pull, 18 cars, 2010 to 2020 | 150,635 | 2026-12-29 |
+| After cleaning | not done yet | |

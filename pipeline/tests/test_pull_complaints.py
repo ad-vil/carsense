@@ -19,6 +19,18 @@ def test_one_failed_pull_does_not_lose_the_rest(monkeypatch):
 
     monkeypatch.setattr(pc, "fetch_results", fake_fetch)
     monkeypatch.setattr(pc.time, "sleep", lambda seconds: None)
-    rows, failed = pc.pull_complaints([("HONDA", "CIVIC")], [2014, 2015, 2016])
+    rows, failed = pc.pull_complaints({("HONDA", "CIVIC"): ["CIVIC"]}, [2014, 2015, 2016])
     assert [r["complaint_id"] for r in rows] == [2014, 2016]
     assert failed == [("HONDA", "CIVIC", 2015)]
+
+
+def test_same_complaint_under_two_names_is_kept_once(monkeypatch):
+    monkeypatch.setattr(pc, "fetch_results", lambda *args: [{"odiNumber": 7}])
+    monkeypatch.setattr(pc.time, "sleep", lambda seconds: None)
+    rows = pc.pull_one("FORD", "F-150", 2016, ["F-150", "F-150 SUPERCAB"])
+    assert len(rows) == 1
+
+
+def test_nhtsa_model_comes_from_the_vehicle_product():
+    record = {"products": [{"type": "Vehicle", "productModel": "328I"}]}
+    assert pc.nhtsa_model(record) == "328I"
